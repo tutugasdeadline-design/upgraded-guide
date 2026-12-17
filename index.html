@@ -1,0 +1,265 @@
+  <!DOCTYPE html>
+  <html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>StayEase - Reservasi Hotel</title>
+    <style>
+      * { box-sizing: border-box; }
+      body { font-family: system-ui, sans-serif; background: #f8fafc; margin: 0; padding: 16px; color: #1e293b; }
+      input, select { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 14px; background: #fff; margin-bottom: 10px; }
+      label { display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px; }
+      .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+      .hotel-img { width: 100%; height: 160px; object-fit: cover; border-radius: 10px; margin-bottom: 10px; display: block; background: #e2e8f0; }
+      h2, h3, h4 { margin: 0 0 6px; color: #0f172a; }
+      p { margin: 0 0 8px; color: #475569; font-size: 14px; }
+      .btn { border: none; border-radius: 10px; padding: 10px 14px; font-weight: 600; font-size: 13px; cursor: pointer; }
+      .btn-primary { background: #4f46e5; color: #fff; }
+      .btn-secondary { background: #e2e8f0; color: #1e293b; }
+      .btn-edit { background: #fef3c7; color: #92400e; }
+      .btn-danger { background: #fee2e2; color: #b91c1c; padding: 6px 10px; font-size: 12px; }
+      .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+      .hidden { display: none; }
+      .summary { background: #f1f5f9; border-radius: 10px; padding: 12px; margin: 10px 0 14px; font-size: 13px; }
+      .summary div { display: flex; justify-content: space-between; margin-bottom: 6px; }
+      .summary div:last-child { margin-bottom: 0; font-weight: 700; color: #0f172a; border-top: 1px solid #cbd5e1; padding-top: 8px; }
+      .notif { background: #ecfdf5; border: 1px solid #10b981; color: #065f46; padding: 12px; border-radius: 10px; margin-bottom: 14px; font-size: 13px; }
+      .riwayat-item { border-top: 1px solid #e2e8f0; padding-top: 10px; margin-top: 10px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; font-size: 13px; }
+      .riwayat-item:first-child { border-top: none; padding-top: 0; margin-top: 0; }
+      .kode { font-weight: 700; color: #4f46e5; font-size: 12px; }
+    </style>
+  </head>
+  <body>
+    <h2>StayEase - Reservasi Hotel</h2>
+    <p id="judul">Ditemukan 3 hotel</p>
+    <input id="cari" type="text" placeholder="Cari kota atau nama hotel..." />
+    <div id="notif" class="notif hidden"></div>
+  
+    <!-- Edit Hotel -->
+    <div id="edit-box" class="card hidden">
+      <h3>Edit Hotel</h3>
+      <label for="ed-nama">Nama Hotel</label>
+      <input id="ed-nama" type="text" />
+      <label for="ed-kota">Daerah / Kota</label>
+      <input id="ed-kota" type="text" />
+      <label for="ed-fasilitas">Fasilitas (pisah koma)</label>
+      <input id="ed-fasilitas" type="text" />
+      <label for="ed-gambar">Link Gambar (URL)</label>
+      <input id="ed-gambar" type="text" oninput="previewGambar()" />
+      <label for="ed-file">Atau Pilih Foto dari HP</label>
+      <input id="ed-file" type="file" accept="image/*" onchange="pilihFile(event)" />
+      <img id="ed-preview" class="hotel-img" src="" alt="Preview" />
+      <label for="ed-tipe">Tipe Kamar Utama</label>
+      <input id="ed-tipe" type="text" />
+      <label for="ed-harga">Harga / Malam (Rp)</label>
+      <input id="ed-harga" type="number" min="1" step="1000" />
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" onclick="simpanEdit()">Simpan</button>
+        <button type="button" class="btn btn-secondary" onclick="tutupEdit()">Batal</button>
+      </div>
+    </div>
+  
+    <!-- Form Pesan -->
+    <div id="form-box" class="card hidden">
+      <h3 id="fm-hotel">Form Pemesanan</h3>
+      <p id="fm-info"></p>
+      <label for="fm-kamar">Tipe Kamar</label>
+      <select id="fm-kamar" onchange="hitungTotal()"></select>
+      <label for="fm-tamu">Nama Tamu</label>
+      <input id="fm-tamu" type="text" placeholder="Nama lengkap" />
+      <label for="fm-in">Check-in</label>
+      <input id="fm-in" type="date" onchange="hitungTotal()" />
+      <label for="fm-out">Check-out</label>
+      <input id="fm-out" type="date" onchange="hitungTotal()" />
+      <label for="fm-jml">Jumlah Kamar</label>
+      <input id="fm-jml" type="number" min="1" value="1" onchange="hitungTotal()" />
+      <div class="summary">
+        <div><span>Lama Menginap</span><strong id="out-malam">1 malam</strong></div>
+        <div><span>Subtotal</span><span id="out-sub">Rp0</span></div>
+        <div><span>Pajak (10%)</span><span id="out-pajak">Rp0</span></div>
+        <div><span>Total Bayar</span><strong id="out-total">Rp0</strong></div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" onclick="pesanSekarang()">Konfirmasi</button>
+        <button type="button" class="btn btn-secondary" onclick="tutupForm()">Batal</button>
+      </div>
+    </div>
+  
+    <div id="hotel-list"></div>
+  
+    <div class="card">
+      <h4>Riwayat Pesanan (<span id="jml-riwayat">0</span>)</h4>
+      <div id="riwayat-list"><p style="margin:0;">Belum ada pesanan.</p></div>
+    </div>
+  
+    <script>
+      const dataAwal = [
+        { id: 1, name: "Grand Nusantara Suites", city: "Bandung", facilities: "WiFi, Kolam Renang", image: "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=800&q=80", rooms: [{ name: "Deluxe Room", price: 650000 }, { name: "Executive Suite", price: 1150000 }] },
+        { id: 2, name: "Malioboro Heritage Hotel", city: "Yogyakarta", facilities: "WiFi, Sarapan", image: "https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?auto=format&fit=crop&w=800&q=80", rooms: [{ name: "Superior Room", price: 420000 }, { name: "Family Room", price: 780000 }] },
+        { id: 3, name: "Ubud Serenity Resort", city: "Bali", facilities: "Spa, Kolam Renang", image: "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=800&q=80", rooms: [{ name: "Garden Villa", price: 950000 }, { name: "Private Pool Villa", price: 1650000 }] }
+      ];
+  
+      const K_HOTEL = "stayease_h_clean";
+      const K_RIWAYAT = "stayease_r_clean";
+      let hotels = [];
+      let riwayat = [];
+      let aktifPesan = null;
+      let aktifEdit = null;
+  
+      const rp = (n) => "Rp" + Number(n || 0).toLocaleString("id-ID");
+  
+      function muat() {
+        try {
+          const h = JSON.parse(localStorage.getItem(K_HOTEL));
+          hotels = Array.isArray(h) && h.length ? h : dataAwal;
+        } catch (e) { hotels = dataAwal; }
+        try {
+          const r = JSON.parse(localStorage.getItem(K_RIWAYAT));
+          riwayat = Array.isArray(r) ? r : [];
+        } catch (e) { riwayat = []; }
+      }
+  
+      function simpanData() {
+        try {
+          localStorage.setItem(K_HOTEL, JSON.stringify(hotels));
+          localStorage.setItem(K_RIWAYAT, JSON.stringify(riwayat));
+        } catch (e) {}
+      }
+  
+      function renderHotel() {
+        const q = document.getElementById("cari").value.toLowerCase().trim();
+        const list = hotels.filter((h) => h.name.toLowerCase().includes(q) || h.city.toLowerCase().includes(q));
+        document.getElementById("judul").textContent = "Ditemukan " + list.length + " hotel";
+        document.getElementById("hotel-list").innerHTML = list.length ? list.map((h) => {
+          const r0 = h.rooms[0] || { name: "Standard", price: 500000 };
+          return '<div class="card">' +
+            '<img class="hotel-img" src="' + h.image + '" alt="' + h.name + '" />' +
+            "<h3>" + h.name + "</h3>" +
+            "<p>" + h.city + " &bull; " + r0.name + " (" + rp(r0.price) + "/malam)</p>" +
+            "<p style='font-size:12px;'>Fasilitas: " + (h.facilities || "-") + "</p>" +
+            '<div class="btn-row">' +
+              '<button type="button" class="btn btn-primary" onclick="bukaPesan(' + h.id + ')">Pesan</button>' +
+              '<button type="button" class="btn btn-edit" onclick="bukaEdit(' + h.id + ')">Edit</button>' +
+            "</div></div>";
+        }).join("") : '<div class="card"><p style="margin:0;">Hotel tidak ditemukan.</p></div>';
+      }
+  
+      function bukaEdit(id) {
+        aktifEdit = hotels.find((h) => h.id === id);
+        if (!aktifEdit) return;
+        tutupForm();
+        const r0 = aktifEdit.rooms[0] || { name: "Standard", price: 500000 };
+        document.getElementById("ed-nama").value = aktifEdit.name;
+        document.getElementById("ed-kota").value = aktifEdit.city;
+        document.getElementById("ed-fasilitas").value = aktifEdit.facilities || "";
+        document.getElementById("ed-gambar").value = aktifEdit.image || "";
+        document.getElementById("ed-file").value = "";
+        document.getElementById("ed-tipe").value = r0.name;
+        document.getElementById("ed-harga").value = r0.price;
+        previewGambar();
+        document.getElementById("edit-box").classList.remove("hidden");
+      }
+  
+      function previewGambar() {
+        document.getElementById("ed-preview").src = document.getElementById("ed-gambar").value.trim();
+      }
+  
+      function pilihFile(e) {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const rd = new FileReader();
+        rd.onload = (ev) => { document.getElementById("ed-gambar").value = ev.target.result; previewGambar(); };
+        rd.readAsDataURL(f);
+      }
+  
+      function simpanEdit() {
+        if (!aktifEdit) return;
+        const nama = document.getElementById("ed-nama").value.trim();
+        const kota = document.getElementById("ed-kota").value.trim();
+        const tipe = document.getElementById("ed-tipe").value.trim();
+        const harga = Number(document.getElementById("ed-harga").value);
+        if (!nama || !kota || !tipe || !harga || harga <= 0) { alert("Lengkapi data dan harga dengan benar."); return; }
+        aktifEdit.name = nama;
+        aktifEdit.city = kota;
+        aktifEdit.facilities = document.getElementById("ed-fasilitas").value.trim();
+        aktifEdit.image = document.getElementById("ed-gambar").value.trim() || aktifEdit.image;
+        aktifEdit.rooms[0] = { name: tipe, price: Math.round(harga) };
+        simpanData();
+        renderHotel();
+        tutupEdit();
+      }
+  
+      function tutupEdit() { aktifEdit = null; document.getElementById("edit-box").classList.add("hidden"); }
+  
+      function bukaPesan(id) {
+        aktifPesan = hotels.find((h) => h.id === id);
+        if (!aktifPesan) return;
+        tutupEdit();
+        document.getElementById("fm-hotel").textContent = "Pesan: " + aktifPesan.name;
+        document.getElementById("fm-info").textContent = aktifPesan.city;
+        document.getElementById("fm-kamar").innerHTML = aktifPesan.rooms.map((r, i) => '<option value="' + i + '">' + r.name + " - " + rp(r.price) + "/malam</option>").join("");
+        const t1 = new Date(), t2 = new Date();
+        t2.setDate(t1.getDate() + 1);
+        document.getElementById("fm-in").value = t1.toISOString().split("T")[0];
+        document.getElementById("fm-out").value = t2.toISOString().split("T")[0];
+        document.getElementById("fm-jml").value = 1;
+        document.getElementById("fm-tamu").value = "";
+        hitungTotal();
+        document.getElementById("form-box").classList.remove("hidden");
+      }
+  
+      function tutupForm() { aktifPesan = null; document.getElementById("form-box").classList.add("hidden"); }
+  
+      function hitungRincian() {
+        if (!aktifPesan) return { malam: 0, sub: 0, pajak: 0, total: 0 };
+        const idx = Number(document.getElementById("fm-kamar").value) || 0;
+        const room = aktifPesan.rooms[idx] || aktifPesan.rooms[0];
+        const d1 = new Date(document.getElementById("fm-in").value);
+        const d2 = new Date(document.getElementById("fm-out").value);
+        const malam = (d2 - d1) / 86400000 > 0 ? Math.ceil((d2 - d1) / 86400000) : 0;
+        const jml = Math.max(1, Number(document.getElementById("fm-jml").value) || 1);
+        const sub = malam > 0 ? room.price * jml * malam : 0;
+        const pajak = Math.round(sub * 0.1);
+        return { room, malam, jml, sub, pajak, total: sub + pajak };
+      }
+  
+      function hitungTotal() {
+        const r = hitungRincian();
+        document.getElementById("out-malam").textContent = r.malam > 0 ? r.malam + " malam" : "Cek tanggal";
+        document.getElementById("out-sub").textContent = rp(r.sub);
+        document.getElementById("out-pajak").textContent = rp(r.pajak);
+        document.getElementById("out-total").textContent = rp(r.total);
+      }
+  
+      function pesanSekarang() {
+        const tamu = document.getElementById("fm-tamu").value.trim();
+        const r = hitungRincian();
+        if (!tamu) { alert("Isi nama tamu dulu."); return; }
+        if (r.malam <= 0) { alert("Tanggal check-out harus setelah check-in."); return; }
+        const item = { kode: "BK-" + Date.now().toString().slice(-5), hotel: aktifPesan.name, kamar: r.room.name, jml: r.jml, malam: r.malam, tamu, total: r.total };
+        riwayat.unshift(item);
+        simpanData();
+        renderRiwayat();
+        const n = document.getElementById("notif");
+        n.innerHTML = "<strong>Berhasil!</strong> Kode: <strong>" + item.kode + "</strong> | " + item.hotel + " (" + item.kamar + ") = <strong>" + rp(item.total) + "</strong>";
+        n.classList.remove("hidden");
+        tutupForm();
+      }
+  
+      function renderRiwayat() {
+        document.getElementById("jml-riwayat").textContent = riwayat.length;
+        document.getElementById("riwayat-list").innerHTML = riwayat.length ? riwayat.map((it, i) =>
+          '<div class="riwayat-item"><div><div class="kode">' + it.kode + "</div><strong>" + it.hotel + "</strong> &bull; " + it.kamar + "<br>Tamu: " + it.tamu + " (" + it.jml + " ktr, " + it.malam + " mlm)<br><strong>" + rp(it.total) + "</strong></div>" +
+          '<button type="button" class="btn btn-danger" onclick="hapusR(' + i + ')">Batal</button></div>'
+        ).join("") : '<p style="margin:0;">Belum ada pesanan.</p>';
+      }
+  
+      function hapusR(i) { riwayat.splice(i, 1); simpanData(); renderRiwayat(); }
+  
+      document.getElementById("cari").addEventListener("input", renderHotel);
+      muat();
+      renderHotel();
+      renderRiwayat();
+    </script>
+  </body>
+  </html>
